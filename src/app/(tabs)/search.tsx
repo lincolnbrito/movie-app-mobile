@@ -3,6 +3,7 @@ import SearchBar from "@/components/SearchBar";
 import { icons } from "@/constants/icons";
 import { images } from "@/constants/images";
 import { fetchMovies } from "@/services/api";
+import { updateSearchCount } from "@/services/appwrite";
 import { useFetch } from "@/services/useFetch";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Image, Text, View } from "react-native";
@@ -19,15 +20,37 @@ const Search = () => {
   } = useFetch(() => fetchMovies({ query: searchQuery }), false);
 
   useEffect(() => {
+    const trimmedQuery = searchQuery.trim();
+
+    if (!trimmedQuery) {
+      reset();
+      return;
+    }
+
+    let cancelled = false;
+
     const timeOutId = setTimeout(async () => {
-      if (searchQuery.trim()) {
+      try {
+        const fetchedMovies = await fetchMovies({ query: trimmedQuery });
+        if (cancelled) return;
+
+        // Mantém o estado do hook sincronizado se o seu useFetch suportar,
+        // ou chame loadMovies() apenas se ele retornar o array atualizado.
         await loadMovies();
-      } else {
-        reset();
+
+        const firstMovie = fetchedMovies?.[0];
+        if (firstMovie) {
+          await updateSearchCount(trimmedQuery.toLowerCase(), firstMovie);
+        }
+      } catch (err) {
+        console.log(err);
       }
     }, 500);
 
-    return () => clearTimeout(timeOutId);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeOutId);
+    };
   }, [searchQuery]);
 
   return (
