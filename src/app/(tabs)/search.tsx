@@ -30,8 +30,6 @@ const Search = () => {
     return () => clearTimeout(timeOutId);
   }, [searchQuery]);
 
-  console.log({ movies });
-
   return (
     <View className="flex-1 bg-primary">
       <Image
