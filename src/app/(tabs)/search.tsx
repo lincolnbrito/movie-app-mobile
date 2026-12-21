@@ -24,11 +24,10 @@ const Search = () => {
         await loadMovies();
       } else {
         reset();
-        console.log("reste");
       }
     }, 500);
 
-    return clearTimeout(timeOutId);
+    return () => clearTimeout(timeOutId);
   }, [searchQuery]);
 
   console.log({ movies });
