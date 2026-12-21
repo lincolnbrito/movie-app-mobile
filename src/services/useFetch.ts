@@ -12,6 +12,8 @@ export const useFetch = <T>(fetchFn: () => Promise<T>, autoFetch = true) => {
 
       const result = await fetchFn();
 
+      console.log("============");
+
       setData(result);
     } catch (err) {
       setError(err instanceof Error ? err : new Error("An error ocurred"));
