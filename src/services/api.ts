@@ -20,8 +20,11 @@ export const fetchMovies = async ({ query }: { query: string }) => {
   });
 
   if (!response.ok) {
-    //@ts-ignore
-    throw new Error("Failed to fetch movies", response.statusText);
+    const errorBody = await response.text();
+
+    throw new Error(
+      `TMDB Error ${response.status}: ${errorBody || response.statusText}`,
+    );
   }
 
   const data = await response.json();
