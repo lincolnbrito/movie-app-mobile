@@ -27,31 +27,27 @@ const Search = () => {
       return;
     }
 
-    let cancelled = false;
-
     const timeOutId = setTimeout(async () => {
       try {
-        const fetchedMovies = await fetchMovies({ query: trimmedQuery });
-        if (cancelled) return;
-
-        // Mantém o estado do hook sincronizado se o seu useFetch suportar,
-        // ou chame loadMovies() apenas se ele retornar o array atualizado.
         await loadMovies();
-
-        const firstMovie = fetchedMovies?.[0];
-        if (firstMovie) {
-          await updateSearchCount(trimmedQuery.toLowerCase(), firstMovie);
-        }
       } catch (err) {
         console.log(err);
       }
     }, 500);
 
-    return () => {
-      cancelled = true;
-      clearTimeout(timeOutId);
-    };
+    return () => clearTimeout(timeOutId);
   }, [searchQuery]);
+
+  useEffect(() => {
+    const updateMetrics = async () => {
+      const firstMovie = movies?.[0];
+      if (firstMovie) {
+        await updateSearchCount(searchQuery.trim().toLowerCase(), firstMovie);
+      }
+    };
+
+    updateMetrics();
+  }, [movies]);
 
   return (
     <View className="flex-1 bg-primary">
